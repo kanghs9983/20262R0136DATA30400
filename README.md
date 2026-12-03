@@ -72,6 +72,54 @@ See `outputs/*_metrics.json`, `outputs/experiment_summary.csv`, and the Git-trac
 
 Run all three comparisons with `python experiments.py --action validate`, or all three full-test predictions with `python experiments.py --action predict --student-id YOUR_STUDENT_ID`. `--action both` runs both stages. Refresh the summary without training with `python experiments.py --action summary`. Check an individual CSV with `python check_submission.py outputs/bm25/predictions_bm25.csv`.
 
+## Recall improvement experiments
+
+The experiments reuse the 4,000 validation queries above. `hybrid` combines LTR cosine scores with word-and-bigram BM25 and title TF-IDF using weighted reciprocal ranks. An optional reverse penalty uses only unlabeled target queries to downweight products that score highly for many queries. This correction is recomputed separately for validation and test. `rerank` learns a pointwise relevance score from a separate subset of labeled training queries that its first-stage encoder has not seen. It uses retrieval scores, per-review similarities, and title character n-grams. `--late-interaction` adds bidirectional MaxSim over the LTR word vectors.
+
+Reproduce the metadata and title LTR checkpoints and evaluate their combination:
+
+```powershell
+python main.py validate --method ltr --dimensions 192 --ltr-epochs 8 --out outputs/experiments/ltr192
+python main.py validate --method ltr --dimensions 192 --ltr-epochs 8 --document-mode title --out outputs/experiments/title192
+python main.py validate --method hybrid --encoder outputs/experiments/ltr192/validate_ltr_model.joblib --extra-encoder outputs/experiments/title192/validate_ltr_model.joblib --reverse-weight 0.5 --dense-candidates 180 --out outputs/experiments/title_ensemble
+```
+
+Add reciprocal product-to-query evidence and compare against the learned reranker:
+
+```powershell
+python main.py validate --method hybrid --encoder outputs/experiments/ltr192/validate_ltr_model.joblib --extra-encoder outputs/experiments/title192/validate_ltr_model.joblib --reverse-weight 0.5 --mutual-weight 0.15 --dense-candidates 180 --out outputs/experiments/mutual_ensemble
+python main.py validate --method rerank --encoder outputs/experiments/ltr192/validate_ltr_model.joblib --dimensions 192 --ltr-epochs 8 --reverse-weight 0.5 --dense-candidates 180 --late-interaction --out outputs/experiments/rerank192
+python fuse_predictions.py outputs/experiments/rerank192/validation_rerank.csv outputs/experiments/mutual_ensemble/validation_hybrid.csv --validation --out outputs/experiments/fused/validation_fusion.csv
+```
+
+| Configuration | Local Recall@10 |
+| --- | ---: |
+| Original metadata LTR, 96 dimensions | 0.40150 |
+| Metadata LTR, 192 dimensions and 8 epochs | 0.46700 |
+| Title LTR, 192 dimensions and 8 epochs | 0.38250 |
+| Resumed metadata LTR with mined negatives and partial reviews | 0.44225 |
+| Metadata LTR + lexical fusion | 0.50000 |
+| Metadata LTR + lexical fusion + reverse penalty | 0.53675 |
+| Metadata/title LTR + lexical fusion + reverse penalty | 0.57175 |
+| Metadata/title LTR + lexical fusion + reciprocal retrieval | 0.57675 |
+| Pointwise reranker with MaxSim and reverse penalty | 0.58500 |
+| Equal reciprocal-rank fusion of the last two results | **0.59725** |
+
+The metadata/title LTR ensemble included the gold item in its candidate pool for 3,840 of 4,000 validation queries. The final fusion placed 2,389 gold items in the top ten. The validation split was reused for experimental choices.
+
+Reproduce test predictions with the full 20,000-query LTR training sets:
+
+```powershell
+python main.py predict --method ltr --dimensions 192 --ltr-epochs 8 --out outputs/experiments/ltr192_test
+python main.py predict --method ltr --dimensions 192 --ltr-epochs 8 --document-mode title --out outputs/experiments/title192_test
+python main.py predict --method hybrid --encoder outputs/experiments/ltr192_test/predict_ltr_model.joblib --extra-encoder outputs/experiments/title192_test/predict_ltr_model.joblib --reverse-weight 0.5 --mutual-weight 0.15 --dense-candidates 180 --out outputs/experiments/mutual_ensemble_test
+python main.py predict --method rerank --encoder outputs/experiments/ltr192_test/predict_ltr_model.joblib --ranking-model outputs/experiments/rerank192/validate_rerank_model.joblib --reverse-weight 0.5 --dense-candidates 180 --late-interaction --out outputs/experiments/rerank192_test
+python fuse_predictions.py outputs/experiments/rerank192_test/predictions_rerank.csv outputs/experiments/mutual_ensemble_test/predictions_hybrid.csv --out outputs/experiments/fused/YOUR_STUDENT_ID_final.csv
+python check_submission.py outputs/experiments/fused/YOUR_STUDENT_ID_final.csv
+```
+
+The reranker checkpoint from the validation recipe is trained exclusively with labeled queries from that run's training partition. It is reused with the full-data LTR encoder for test prediction.
+
 ## Submission requirements
 
 Deadline: 2026-12-19 23:59 KST. Kaggle CSV: studentID_final.csv; team name: assigned User ID in User_IDs.xlsx. LMS: English report PDF (at most 8 pages) and GitHub link. Repository name: 20262R0136DATA30400. Include exact reproduction commands and links for any large required artifacts. At least 10 meaningful GitHub commits qualify for the stated 2% extra credit. The report needs a framework figure, design rationale, training process, Kaggle comparison of BM25/dense/LTR, and at least one success and one failure case.

@@ -102,3 +102,45 @@ def fit_ltr(base, queries, documents, gold, hard_negatives, epochs, batch_size, 
         history.append(value)
         print(f"ltr epoch {epoch + 1}/{epochs}: loss={value:.5f}", flush=True)
     return model, history
+
+
+def refine_ltr(base, full_reviews, partial_reviews, documents, gold, epochs, batch_size, lr):
+    """Train on dense hard negatives and partial review sets."""
+    from main import top
+
+    torch.manual_seed(44)
+    rng = np.random.default_rng(44)
+    model = copy.deepcopy(base)
+    optimizer = torch.optim.SparseAdam(model.parameters(), lr=lr)
+    history = []
+    for epoch in range(epochs):
+        # Refresh the first-stage errors as the encoder changes.
+        if epoch % 2 == 0:
+            q = encode(model, full_reviews)
+            d = encode(model, documents)
+            mined = []
+            for start in range(0, len(q), 128):
+                scores = q[start:start + 128] @ d.T
+                scores[np.arange(len(scores)), gold[start:start + len(scores)]] = -np.inf
+                mined.append(top(scores, min(8, documents.shape[0] - 1)))
+            negatives = np.vstack(mined)
+        model.train()
+        losses = []
+        order = rng.permutation(len(gold))
+        for start in range(0, len(order), batch_size):
+            batch = order[start:start + batch_size]
+            extra = negatives[batch, epoch % negatives.shape[1]]
+            candidates = np.unique(np.concatenate([gold[batch], extra]))
+            labels = torch.from_numpy(np.searchsorted(candidates, gold[batch]))
+            positive_docs = model(documents[candidates], .1)
+            full_scores = model(full_reviews[batch], .1) @ positive_docs.T / .07
+            partial_scores = model(partial_reviews[epoch % len(partial_reviews)][batch], .1) @ positive_docs.T / .07
+            loss = .75 * F.cross_entropy(full_scores, labels) + .25 * F.cross_entropy(partial_scores, labels)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            losses.append(loss.item())
+        value = float(np.mean(losses))
+        history.append(value)
+        print(f"hard LTR epoch {epoch + 1}/{epochs}: loss={value:.5f}", flush=True)
+    return model, history

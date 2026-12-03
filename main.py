@@ -46,10 +46,10 @@ def queries(rows):
     return result
 
 
-def top(scores):
+def top(scores, k=10):
     # Partial selection avoids sorting all 50,000 products for every query.
     # Explicit boundary ties retain exactly the original catalog-order rule.
-    k = min(10, scores.shape[1])
+    k = min(k, scores.shape[1])
     thresholds = np.partition(scores, scores.shape[1] - k, axis=1)[:, -k]
     result = []
     for row, threshold in zip(scores, thresholds):
@@ -79,21 +79,117 @@ def learn_scale(q, docs, gold):
     return scale
 
 
+def catalog_texts(catalog, mode="metadata"):
+    fields = ("title",) if mode == "title" else ("title", "title", "store", "features", "description")
+    return [" ".join(words(row.get(field)) for field in fields) for row in catalog]
+
+
+def bm25_index(counts):
+    weighted = counts.copy()
+    lengths = np.asarray(counts.sum(axis=1)).ravel()
+    df = np.bincount(counts.indices, minlength=counts.shape[1])
+    idf = np.log1p((len(lengths) - df + 0.5) / (df + 0.5))
+    norm = 1.2 * (0.25 + 0.75 * lengths / lengths.mean())
+    weighted.data *= 2.2 / (weighted.data + np.repeat(norm, np.diff(counts.indptr)))
+    return weighted.multiply(idf.astype(np.float32)).T.tocsr()
+
+
+def fit_encoder(docs, train, lookup, args, supervised, vec=None, counts=None):
+    from neural import fit_dense, fit_ltr
+
+    if vec is None:
+        vec = CountVectorizer(dtype=np.float32, token_pattern=r"(?u)\b\w+\b", max_features=40000)
+        counts = vec.fit_transform(docs)
+    tf = TfidfTransformer(sublinear_tf=True)
+    weighted = tf.fit_transform(counts).astype(np.float32).tocsr()
+    # Catalog-only pretraining is reusable across validation and prediction.
+    fingerprint = hashlib.sha256(json.dumps({
+        "docs": docs, "vocabulary": {k: int(v) for k, v in vec.vocabulary_.items()}, "dim": args.dimensions,
+        "epochs": args.dense_epochs, "batch": args.batch_size,
+        "lr": args.learning_rate, "version": 1,
+    }, sort_keys=True).encode()).hexdigest()[:16]
+    args.cache.mkdir(parents=True, exist_ok=True)
+    cache = args.cache / f"dense_{fingerprint}.joblib"
+    if cache.exists():
+        model, dense_history = joblib.load(cache)
+        print(f"Loaded catalog-only dense encoder: {cache}", flush=True)
+    else:
+        model, dense_history = fit_dense(weighted, args.dimensions,
+            args.dense_epochs, args.batch_size, args.learning_rate)
+        joblib.dump((model, dense_history), cache)
+    ltr_history = []
+    if supervised:
+        train_counts = vec.transform(queries(train))
+        train_vectors = tf.transform(train_counts).astype(np.float32).tocsr()
+        gold = np.array([lookup[str(r["item_id"])] for r in train])
+        index = bm25_index(counts)
+        negatives = []
+        for i in range(0, len(train), 32):
+            scores = (train_counts[i:i + 32] @ index).toarray()
+            scores[np.arange(len(scores)), gold[i:i + len(scores)]] = -np.inf
+            negatives.extend(np.argmax(scores, axis=1))
+        model, ltr_history = fit_ltr(model, train_vectors, weighted, gold,
+            np.array(negatives), args.ltr_epochs, args.batch_size, args.learning_rate)
+    return {
+        "vectorizer": vec, "tfidf": tf, "model": model,
+        "item_ids": list(lookup),
+        "train_query_ids": [r["query_id"] for r in train] if supervised else [],
+        "document_mode": args.document_mode,
+        "dense_loss": dense_history, "ltr_loss": ltr_history,
+    }, weighted
+
+
+def load_encoder(path, catalog, train, lookup):
+    state = joblib.load(path)
+    if state["item_ids"] != list(lookup):
+        raise ValueError("Encoder checkpoint catalog differs from this catalog")
+    if set(state["train_query_ids"]) != {row["query_id"] for row in train}:
+        raise ValueError("Encoder checkpoint must be trained on the current split")
+    docs = catalog_texts(catalog, state.get("document_mode", "metadata"))
+    weighted = state["tfidf"].transform(state["vectorizer"].transform(docs)).tocsr()
+    print(f"Loaded supervised encoder: {path}", flush=True)
+    return state, weighted
+
+
+def retrieve_hard_ltr(catalog, train, target, lookup, args):
+    from neural import encode, refine_ltr
+
+    if args.encoder is None:
+        docs = catalog_texts(catalog, args.document_mode)
+        state, documents = fit_encoder(docs, train, lookup, args, supervised=True)
+    else:
+        state, documents = load_encoder(args.encoder, catalog, train, lookup)
+    vec, tf = state["vectorizer"], state["tfidf"]
+
+    def transform(texts):
+        return tf.transform(vec.transform(texts)).astype(np.float32).tocsr()
+
+    # Cycle which two reviews are omitted without ever altering the labels.
+    partial = [transform([" ".join(words(r) for j, r in enumerate(row["reviews"])
+        if j not in (skip, (skip + 2) % 5)) for row in train]) for skip in range(3)]
+    gold = np.array([lookup[str(r["item_id"])] for r in train])
+    model, history = refine_ltr(state["model"], transform(queries(train)), partial,
+        documents, gold, args.refine_epochs, args.batch_size, args.learning_rate / 2)
+    state.update(model=model, refine_loss=history)
+    args.out.mkdir(parents=True, exist_ok=True)
+    joblib.dump(state, args.out / f"{args.action}_hard_ltr_model.joblib")
+    q = encode(model, transform(queries(target)))
+    d = encode(model, documents)
+    return np.vstack([top(q[i:i + 128] @ d.T) for i in range(0, len(q), 128)])
+
+
 def retrieve(catalog, train, target, method, lookup, args=None):
-    docs = [" ".join(words(r.get(k)) for k in ("title", "title", "store", "features", "description")) for r in catalog]
+    if method in ("hybrid", "rerank"):
+        from hybrid import retrieve_hybrid
+        return retrieve_hybrid(catalog, train, target, lookup, args)
+    if method == "hard_ltr":
+        return retrieve_hard_ltr(catalog, train, target, lookup, args)
+    docs = catalog_texts(catalog, args.document_mode)
     vec = CountVectorizer(dtype=np.float32, token_pattern=r"(?u)\b\w+\b", max_features=40000)
     counts = vec.fit_transform(docs)
     texts = queries(target)
-    def bm25_index():
-        weighted_counts = counts.copy()
-        lengths = np.asarray(counts.sum(axis=1)).ravel()
-        df = np.bincount(counts.indices, minlength=counts.shape[1])
-        idf = np.log1p((len(docs) - df + 0.5) / (df + 0.5))
-        norm = 1.2 * (0.25 + 0.75 * lengths / lengths.mean())
-        weighted_counts.data *= 2.2 / (weighted_counts.data + np.repeat(norm, np.diff(counts.indptr)))
-        return weighted_counts.multiply(idf.astype(np.float32)).T.tocsr()
     if method == "bm25":
-        index = bm25_index()
+        index = bm25_index(counts)
         def score(batch):
             return (vec.transform(batch) @ index).toarray()
     elif method in ("lsa", "scale"):
@@ -110,45 +206,13 @@ def retrieve(catalog, train, target, method, lookup, args=None):
         def score(batch):
             return (encode(batch) * scale) @ vectors.T
     else:
-        from neural import encode, fit_dense, fit_ltr
-        tf = TfidfTransformer(sublinear_tf=True)
-        weighted = tf.fit_transform(counts).astype(np.float32).tocsr()
-        # Catalog-only pretraining is reusable across validation and prediction.
-        fingerprint = hashlib.sha256(json.dumps({
-            "docs": docs, "vocabulary": {k: int(v) for k, v in vec.vocabulary_.items()}, "dim": args.dimensions,
-            "epochs": args.dense_epochs, "batch": args.batch_size,
-            "lr": args.learning_rate, "version": 1,
-        }, sort_keys=True).encode()).hexdigest()[:16]
-        args.cache.mkdir(parents=True, exist_ok=True)
-        cache = args.cache / f"dense_{fingerprint}.joblib"
-        if cache.exists():
-            model, dense_history = joblib.load(cache)
-            print(f"Loaded catalog-only dense encoder: {cache}", flush=True)
-        else:
-            model, dense_history = fit_dense(weighted, args.dimensions,
-                args.dense_epochs, args.batch_size, args.learning_rate)
-            joblib.dump((model, dense_history), cache)
-        ltr_history = []
-        if method == "ltr":
-            train_texts = queries(train)
-            train_vectors = tf.transform(vec.transform(train_texts)).astype(np.float32).tocsr()
-            gold = np.array([lookup[str(r["item_id"])] for r in train])
-            index = bm25_index()
-            negatives = []
-            for i in range(0, len(train_texts), 32):
-                ranked = top((vec.transform(train_texts[i:i+32]) @ index).toarray())
-                for offset, row in enumerate(ranked):
-                    negatives.append(next(int(x) for x in row if x != gold[i + offset]))
-            model, ltr_history = fit_ltr(model, train_vectors, weighted, gold,
-                np.array(negatives), args.ltr_epochs, args.batch_size, args.learning_rate)
+        from neural import encode
+        state, weighted = fit_encoder(docs, train, lookup, args, method == "ltr", vec, counts)
+        tf, model = state["tfidf"], state["model"]
         vectors = encode(model, weighted)
         args.out.mkdir(parents=True, exist_ok=True)
         # Includes preprocessing and full encoder weights, not only a scoring head.
-        joblib.dump({"vectorizer": vec, "tfidf": tf, "model": model,
-            "item_ids": [r["item_id"] for r in catalog],
-            "train_query_ids": [r["query_id"] for r in train] if method == "ltr" else [],
-            "dense_loss": dense_history, "ltr_loss": ltr_history},
-            args.out / f"{args.action}_{method}_model.joblib")
+        joblib.dump(state, args.out / f"{args.action}_{method}_model.joblib")
         def score(batch):
             q = tf.transform(vec.transform(batch)).astype(np.float32).tocsr()
             return encode(model, q) @ vectors.T
@@ -200,20 +264,43 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("action", choices=["validate", "predict"])
     root = Path(__file__).resolve().parent
-    p.add_argument("--method", choices=["bm25", "dense", "ltr", "lsa", "scale"], default="bm25")
+    p.add_argument("--method", choices=["bm25", "dense", "ltr", "lsa", "scale", "hybrid", "rerank", "hard_ltr"], default="bm25")
     p.add_argument("--data", type=Path, default=root / "data")
     p.add_argument("--out", type=Path, default=root / "outputs")
     p.add_argument("--cache", type=Path, default=root / "cache")
     p.add_argument("--dimensions", type=int, default=96)
     p.add_argument("--dense-epochs", type=int, default=2)
     p.add_argument("--ltr-epochs", type=int, default=3)
+    p.add_argument("--refine-epochs", type=int, default=3)
     p.add_argument("--batch-size", type=int, default=128)
     p.add_argument("--learning-rate", type=float, default=.001)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--template", type=Path)
+    p.add_argument("--encoder", type=Path, help="Trusted local LTR checkpoint for hybrid, rerank, or hard_ltr")
+    p.add_argument("--extra-encoder", type=Path, help="Second trusted LTR checkpoint for hybrid fusion")
+    p.add_argument("--document-mode", choices=["metadata", "title"], default="metadata")
+    p.add_argument("--reverse-weight", type=float, default=0.0,
+        help="Target-query neighborhood penalty for hybrid/rerank; default disables it")
+    p.add_argument("--mutual-weight", type=float, default=0.0,
+        help="Weight for reciprocal product-to-query retrieval in hybrid fusion")
+    p.add_argument("--dense-candidates", type=int, default=100, help="Dense shortlist size for hybrid/rerank")
+    p.add_argument("--late-interaction", action="store_true", help="Add token-level MaxSim features to rerank")
+    p.add_argument("--ranking-model", type=Path, help="Reuse a trusted local reranker checkpoint")
     p.add_argument("--student-id")
     a = p.parse_args()
-    if min(a.dimensions, a.dense_epochs, a.ltr_epochs, a.threads) < 1 or a.batch_size < 2 or a.learning_rate <= 0:
+    if a.encoder and a.method not in ("hybrid", "rerank", "hard_ltr"):
+        p.error("--encoder is only supported by hybrid, rerank, and hard_ltr")
+    if a.extra_encoder and a.method != "hybrid":
+        p.error("--extra-encoder is only supported by hybrid")
+    if a.late_interaction and a.method != "rerank":
+        p.error("--late-interaction is only supported by rerank")
+    if a.ranking_model and a.method != "rerank":
+        p.error("--ranking-model is only supported by rerank")
+    if not 0 <= a.mutual_weight <= 1 or (a.mutual_weight and a.method != "hybrid"):
+        p.error("mutual-weight must be between 0 and 1 and is only supported by hybrid")
+    if not 0 <= a.reverse_weight <= 1 or a.dense_candidates < 10:
+        p.error("reverse-weight must be between 0 and 1 and dense-candidates must be at least 10")
+    if min(a.dimensions, a.dense_epochs, a.ltr_epochs, a.refine_epochs, a.threads) < 1 or a.batch_size < 2 or a.learning_rate <= 0:
         p.error("Positive dimensions/epochs/threads/lr and batch-size >= 2 required")
     if a.student_id and (Path(a.student_id).name != a.student_id or any(c in a.student_id for c in '/\\:')):
         p.error("student-id must not contain path separators")

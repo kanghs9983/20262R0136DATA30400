@@ -1,0 +1,4 @@
+method,local_recall_at_10,hits,validation_size,seconds,kaggle_recall_at_10
+bm25,0.1875,750,4000,95.563,
+dense,0.02275,91,4000,79.986,
+ltr,0.4015,1606,4000,164.698,

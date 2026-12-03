@@ -107,7 +107,7 @@ python fuse_predictions.py outputs/experiments/rerank192/validation_rerank.csv o
 
 The metadata/title LTR ensemble included the gold item in its candidate pool for 3,840 of 4,000 validation queries. The final fusion placed 2,389 gold items in the top ten. The validation split was reused for experimental choices.
 
-Reproduce test predictions with the full 20,000-query LTR training sets:
+Run `bash run.sh fusion YOUR_STUDENT_ID` to train the models and generate a checked submission at `outputs/fusion_run/YOUR_STUDENT_ID_final.csv`. The equivalent PowerShell steps below use the full 20,000-query training set for both test LTR encoders and the reranker checkpoint from the validation recipe.
 
 ```powershell
 python main.py predict --method ltr --dimensions 192 --ltr-epochs 8 --out outputs/experiments/ltr192_test

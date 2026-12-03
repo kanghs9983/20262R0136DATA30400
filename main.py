@@ -286,6 +286,7 @@ def main():
     p.add_argument("--dense-candidates", type=int, default=100, help="Dense shortlist size for hybrid/rerank")
     p.add_argument("--late-interaction", action="store_true", help="Add token-level MaxSim features to rerank")
     p.add_argument("--ranking-model", type=Path, help="Reuse a trusted local reranker checkpoint")
+    p.add_argument("--score-dump", type=Path, help="Save all shortlist scores for offline ranking experiments")
     p.add_argument("--student-id")
     a = p.parse_args()
     if a.encoder and a.method not in ("hybrid", "rerank", "hard_ltr"):
@@ -296,6 +297,8 @@ def main():
         p.error("--late-interaction is only supported by rerank")
     if a.ranking_model and a.method != "rerank":
         p.error("--ranking-model is only supported by rerank")
+    if a.score_dump and a.method not in ("hybrid", "rerank"):
+        p.error("--score-dump is only supported by hybrid and rerank")
     if not 0 <= a.mutual_weight <= 1 or (a.mutual_weight and a.method != "hybrid"):
         p.error("mutual-weight must be between 0 and 1 and is only supported by hybrid")
     if not 0 <= a.reverse_weight <= 1 or a.dense_candidates < 10:

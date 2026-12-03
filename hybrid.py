@@ -110,7 +110,8 @@ class TokenMatcher:
 
 
 def rank_candidates(lexical, states, documents, rows, with_features, gold=None,
-                    reverse_weight=0.0, dense_candidates=100, late_interaction=False, mutual_weight=0.0):
+                    reverse_weight=0.0, dense_candidates=100, late_interaction=False,
+                    mutual_weight=0.0, score_rows=None):
     texts = queries(rows)
     query_vectors = pooled_vectors(states, texts)
     penalty, reverse_ranks = reverse_scores(query_vectors, documents, reverse_weight, mutual_weight)
@@ -144,6 +145,8 @@ def rank_candidates(lexical, states, documents, rows, with_features, gold=None,
             if reverse_ranks is not None:
                 matches, ranks_from_product = np.where(reverse_ranks[candidates] == start + j)
                 fusion[matches] += mutual_weight / (5 + ranks_from_product)
+            if score_rows is not None:
+                score_rows.append((candidates, fusion))
             predictions.append(candidates[np.lexsort((candidates, -fusion))[:10]])
             if gold is not None:
                 answer = gold[start + j]
@@ -244,15 +247,22 @@ def retrieve_hybrid(catalog, train, target, lookup, args):
     reranker_docs = catalog_texts(catalog, state.get("document_mode", "metadata"))
     reranker = reranking_model(lexical, reranker_docs, train, lookup, state, args) if use_reranker else None
     gold = [lookup[str(row["item_id"])] for row in target] if args.action == "validate" else None
+    score_rows = [] if args.score_dump is not None and not use_reranker else None
     predictions, features, candidates, diagnostics = rank_candidates(lexical, states, documents,
         target, with_features=use_reranker, gold=gold, reverse_weight=args.reverse_weight,
         dense_candidates=args.dense_candidates, late_interaction=args.late_interaction,
-        mutual_weight=args.mutual_weight)
+        mutual_weight=args.mutual_weight, score_rows=score_rows)
     if reranker is not None:
         probabilities = reranker.predict_proba(np.vstack(features))[:, 1]
         splits = np.cumsum([len(ranked) for ranked in candidates[:-1]])
+        probability_rows = np.split(probabilities, splits)
         reranked = [ranked[np.lexsort((ranked, -p))[:10]]
-            for ranked, p in zip(candidates, np.split(probabilities, splits))]
+            for ranked, p in zip(candidates, probability_rows)]
+        if args.score_dump is not None:
+            score_rows = list(zip(candidates, probability_rows))
+    if score_rows is not None:
+        from score_graph import save_graph
+        save_graph(args.score_dump, [row["query_id"] for row in target], list(lookup), score_rows)
     if gold is not None:
         diagnostics["query_count"] = len(gold)
         diagnostics["fusion_hits"] = sum(int(y in ranked) for ranked, y in zip(predictions, gold))

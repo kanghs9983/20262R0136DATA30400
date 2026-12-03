@@ -107,6 +107,20 @@ python fuse_predictions.py outputs/experiments/rerank192/validation_rerank.csv o
 
 The metadata/title LTR ensemble included the gold item in its candidate pool for 3,840 of 4,000 validation queries. The final fusion placed 2,389 gold items in the top ten. The validation split was reused for experimental choices.
 
+The `v01_fusion` submission scored **0.66703 Recall@10** on the Kaggle leaderboard, as reported by the submitter. Its local validation score was **0.59725**.
+
+The `v02_context_fusion` submission added a contextual BERT bi-encoder fine-tuned on the provided training pairs. BERT scored **0.37775** alone in local validation. Candidate score fusion and soft competition raised local Recall@10 to **0.62450** (2,498 of 4,000). The submitted fusion scored **0.66653** on Kaggle, as reported by the submitter. The highest measured Kaggle score remains **0.66703** from `v01_fusion`.
+
+To reproduce `v02`, generate the LTR and pointwise reranker checkpoints using the commands below, then add `--score-dump` to both prediction commands. Use the corresponding checkpoint paths in these commands. Run `contextual.py` with CUDA-enabled PyTorch and `transformers==4.53.3`.
+
+```powershell
+python main.py predict --method hybrid --encoder outputs/experiments/ltr192_test/predict_ltr_model.joblib --extra-encoder outputs/experiments/title192_test/predict_ltr_model.joblib --reverse-weight 0.5 --mutual-weight 0.15 --dense-candidates 180 --out outputs/v02/hybrid_test --score-dump outputs/v02/hybrid_test/graph.npz
+python main.py predict --method rerank --encoder outputs/experiments/ltr192_test/predict_ltr_model.joblib --ranking-model outputs/experiments/rerank192/validate_rerank_model.joblib --reverse-weight 0.5 --dense-candidates 180 --late-interaction --out outputs/v02/rerank_test --score-dump outputs/v02/rerank_test/graph.npz
+python contextual.py predict --mining-encoder outputs/experiments/ltr192_test/predict_ltr_model.joblib --epochs 3 --batch-size 40 --out outputs/v02/context_test
+python score_graph.py outputs/v02/rerank_test/graph.npz outputs/v02/hybrid_test/graph.npz --context outputs/v02/context_test/graph.npz --context-weight 0.45 --capacity 0.2 --out outputs/v02/YOUR_STUDENT_ID_final.csv
+python check_submission.py outputs/v02/YOUR_STUDENT_ID_final.csv
+```
+
 Run `bash run.sh fusion YOUR_STUDENT_ID` to train the models and generate a checked submission at `outputs/fusion_run/YOUR_STUDENT_ID_final.csv`. The equivalent PowerShell steps below use the full 20,000-query training set for both test LTR encoders and the reranker checkpoint from the validation recipe.
 
 ```powershell
@@ -119,6 +133,14 @@ python check_submission.py outputs/experiments/fused/YOUR_STUDENT_ID_final.csv
 ```
 
 The reranker checkpoint from the validation recipe is trained exclusively with labeled queries from that run's training partition. It is reused with the full-data LTR encoder for test prediction.
+
+## Course SageMaker Notebook
+
+Sign into the course IAM console, use **N. Virginia (`us-east-1`)**, and select your assigned instance under **SageMaker AI → Applications and IDEs → Notebooks**. Start it, wait for **InService**, and choose **Open JupyterLab**. This lab runs the supplied notebook in the `conda_pytorch` kernel on an NVIDIA L4 with 24 GB of VRAM. Keep the project under `/home/ec2-user/SageMaker` and stop the instance when finished.
+
+Generate the transfer archive locally with `python sagemaker/package.py`. Upload `outputs/aws/DATA304_SageMaker.zip` to the course JupyterLab file browser, open a JupyterLab terminal, and run `unzip -n DATA304_SageMaker.zip`. Open `DATA304_L4/DATA304_L4.ipynb` and run the cells with `conda_pytorch`. The cells verify CUDA, install the needed packages, and run the contextual validation. The notebook saves the measured validation score, model checkpoint, and candidate scores in `DATA304_L4/outputs/context_validate`.
+
+Use VS Code for local edits and the course JupyterLab for GPU runs. The AWS Remote IDE integration is for SageMaker Studio spaces, and the course restricts this account to its assigned Notebook instance. The transfer archive includes course review files and is intended only for that course notebook.
 
 ## Submission requirements
 

@@ -42,3 +42,10 @@ Adding v26 reference-retrieval candidates and the Qwen catalog retriever's top t
 | Top 50 from the same sources | 106.9 / 106.8 | .94175 / .94425 |
 
 The first ten final predictions determine competition recall. These candidate sets show how much room remains for a better selector.
+
+| Direct Qwen verification beyond the original 15 candidates | Main R@10 (new/lost vs v103) | Alternate R@10 (new/lost vs v103) |
+| --- | ---: | ---: |
+| v141, score every reference-only offer | .83000 (48/19) | .82450 (39/27) |
+| v142, apply verified exchanges to v134's top ten | .82925 (54/28) | .82875 (63/34) |
+
+v141 added 14 and lost 5 Main hits versus its same-candidate ablation, and added 13 and lost 10 on Alternate. v142 added 5 and lost 4 versus v134 on Main, and added 8 and lost 5 on Alternate. No independent or public score was measured for either model.

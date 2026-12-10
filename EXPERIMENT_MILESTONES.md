@@ -31,3 +31,14 @@ Against v131, v132 added 17 hits and lost 4 on Main. It added 7 and lost 7 on Al
 | v135, add one agreed exchange to v132 | .82925 (45/19) | .82650 (42/22) |
 
 Using the same candidates and v134 estimator without Qwen gave .82800 and .82475. v135 recovered 13 and lost 12 relative to v132 on Main, and recovered 19 and lost 11 on Alternate. v132 still has fewer losses against v103 on both views.
+
+### Candidate coverage beyond the Qwen shortlist
+
+Adding v26 reference-retrieval candidates and the Qwen catalog retriever's top ten to the original fifteen candidates recovered 79 additional targets on Main and 78 on Alternate. The expanded union contained the true product for 88.575% and 88.225% of queries. On Main, 55 recoveries came only from reference retrieval, 21 only from catalog retrieval and 3 from both. On Alternate these counts were 47, 25 and 6. v137's one-swap policy reached .82800/.82475 and did not improve both views over v132.
+
+| Depth per additional source in v139 | Average unique candidates (Main / Alternate) | Fraction containing the true product (Main / Alternate) |
+| ---: | ---: | ---: |
+| Top 20 from v103, v121 and Qwen retrieval | 40.7 / 40.6 | .90650 / .90500 |
+| Top 50 from the same sources | 106.9 / 106.8 | .94175 / .94425 |
+
+The first ten final predictions determine competition recall. These candidate sets show how much room remains for a better selector.

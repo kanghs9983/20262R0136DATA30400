@@ -23,3 +23,11 @@ v103 is the public champion. Its 19,858-row submission has SHA-256 `31b53ea6602e
 | v132 | 32 / 7 / +25 | 24 / 12 / +12 |
 
 Against v131, v132 added 17 hits and lost 4 on Main. It added 7 and lost 7 on Alternate. The paired benchmark has been used for model development. Performance on independent queries and the Kaggle score of v132 remain unmeasured.
+
+| Qwen boundary selection on the paired development benchmark | Main R@10 (new/lost vs v103) | Alternate R@10 (new/lost vs v103) |
+| --- | ---: | ---: |
+| v133, choose five boundary items jointly | .82800 (47/26) | .82575 (50/33) |
+| v134, condition selection on predicted reference availability | .82900 (49/24) | .82800 (55/29) |
+| v135, add one agreed exchange to v132 | .82925 (45/19) | .82650 (42/22) |
+
+Using the same candidates and v134 estimator without Qwen gave .82800 and .82475. v135 recovered 13 and lost 12 relative to v132 on Main, and recovered 19 and lost 11 on Alternate. v132 still has fewer losses against v103 on both views.

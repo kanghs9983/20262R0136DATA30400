@@ -62,5 +62,6 @@
       "oracle": 0.843
     }
   ],
-  "public_v132": null
+  "public_v132": 0.83241,
+  "public_score_source": "User-reported Kaggle Public Recall@10"
 }

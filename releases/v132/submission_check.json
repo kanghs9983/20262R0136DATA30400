@@ -1,0 +1,9 @@
+{
+  "rows": 19858,
+  "changed_vs_v103": 7321,
+  "one_change": 6288,
+  "two_changes": 1033,
+  "preserved_top_five": 19858,
+  "v103_sha256": "31b53ea6602e5a3ed40f9b60974d618724b707b320b97a445d57be54cc92c554",
+  "sha256": "f25de9c4690752736692ef4601e7983cc10b2a26424d662afdfaa0eb802e36b1"
+}

@@ -113,7 +113,7 @@ Use the commands at the top. `final` reads the bundled [official archive](assets
 
 ### Refitting the two buyer heads and predicting from embeddings
 
-These optional commands require the restricted files in §9. The unmodified packaged weights can be used directly by omitting `--heads`. Each training run needs a new output directory.
+First restore the restricted files using the commands in §9. The unmodified packaged weights can be used directly by omitting `--heads`. Each training run needs a new output directory.
 
 ```bash
 bash run.sh train heads --features cache/mean_train.npz --out outputs/rebuilt_heads
@@ -153,7 +153,19 @@ See the [release manifest](assets/manifest.csv) for paths, sizes, SHA-256 and ro
 | `cache/mean_inference.npz` | Restricted, 647,663,420 bytes. Exact centered buyers and two galleries for full checkpoint scoring |
 | `cache/mean_train.npz` | Restricted, 382,865,631 bytes. Exact buyer and gallery training inputs |
 
-The two restricted files contain review-derived representations. No public link is provided. They are unnecessary for both CPU reproduction routes and listwise refitting. The text encoder is an alternative way to compute inference features from course inputs. It does not regenerate the original buyer training archive.
+### Download the optional head-training and checkpoint inputs
+
+[GitHub Release · Leaf384 features](https://github.com/kanghs9983/20262R0136DATA30400/releases/tag/leaf384-features) distributes the two archives in 11 authenticated encrypted parts. Use the **main branch** for the restoration tool. No Git LFS, sign-in or separate password is required. Put the original course file `train_gold.json` in `data/` and run:
+
+```bash
+python -m pip install cryptography==46.0.3
+python restore_features.py
+python verify_assets.py --private
+```
+
+The program fetches the encrypted parts only. It derives the AES-256-GCM key locally from the exact training file with a domain prefix, authenticates each part and checks both restored SHA-256 values. The training file never leaves your machine. If downloading manually, pass `--parts path/to/downloads`. Reserve about 1.1 GB for outputs. Anyone with the identical course file can unlock the features. Do not redistribute decrypted files or upload them to external services.
+
+The two restricted files contain review-derived representations. They are unnecessary for both CPU reproduction routes and listwise refitting. The text encoder is an alternative way to compute inference features from course inputs. It does not regenerate the original buyer training archive.
 
 ## 10. Baseline experiments
 

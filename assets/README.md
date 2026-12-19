@@ -9,3 +9,5 @@
 * `bash run.sh train --features cache/mean_train.npz` fits the two CPU heads only, using private embeddings. Use a fresh output directory. Never publish the private files or the competition inputs.
 
 For the last two commands install requirements-leaf.txt in a separate environment. Both private files use numerical arrays only. The two seller adapters are used when encoding text, not when reusing embeddings.
+
+The encrypted head inputs are distributed via [GitHub Releases](https://github.com/kanghs9983/20262R0136DATA30400/releases/tag/leaf384-features). See [the restoration instructions](../README.md#download-the-optional-head-training-and-checkpoint-inputs) before using the two optional commands.

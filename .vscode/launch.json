@@ -1,1 +1,0 @@
-{"version":"0.2.0","configurations":[{"name":"BM25 검증","type":"debugpy","request":"launch","program":"${workspaceFolder}/main.py","cwd":"${workspaceFolder}","args":["validate","--method","bm25"],"console":"integratedTerminal"}]}

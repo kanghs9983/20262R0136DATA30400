@@ -1,0 +1,11 @@
+﻿split,stage,hits,n,recall,cutoff
+main,Candidate union (300),3885,4000,0.97125,300
+main,Pre-competition,3349,4000,0.83725,10
+main,Post-competition,3362,4000,0.8405,10
+main,v649 final,3472,4000,0.868,10
+main,Mean final,3472,4000,0.868,10
+alternate,Candidate union (300),3877,4000,0.96925,300
+alternate,Pre-competition,3346,4000,0.8365,10
+alternate,Post-competition,3363,4000,0.84075,10
+alternate,v649 final,3436,4000,0.859,10
+alternate,Mean final,3442,4000,0.8605,10

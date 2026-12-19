@@ -1,0 +1,19 @@
+﻿split,cohort,group,n,r10,new,lost
+main,all,20 labels,1428,0.8704481792717087,8,5
+main,all,21-50 labels,707,0.8925035360678925,3,3
+main,all,101+ labels,1865,0.8568364611260053,3,6
+main,reference,20 labels,711,0.9254571026722925,0,0
+main,reference,21-50 labels,364,0.9505494505494505,0,0
+main,reference,101+ labels,925,0.8821621621621621,0,0
+main,no reference,20 labels,717,0.8158995815899581,8,5
+main,no reference,21-50 labels,343,0.8309037900874635,3,3
+main,no reference,101+ labels,940,0.8319148936170213,3,6
+alternate,all,20 labels,1428,0.8718487394957983,7,7
+alternate,all,21-50 labels,707,0.8769448373408769,4,4
+alternate,all,101+ labels,1865,0.8455764075067024,11,5
+alternate,reference,20 labels,717,0.9218967921896792,0,0
+alternate,reference,21-50 labels,343,0.9271137026239067,0,0
+alternate,reference,101+ labels,940,0.8776595744680851,0,0
+alternate,no reference,20 labels,711,0.8213783403656821,7,7
+alternate,no reference,21-50 labels,364,0.8296703296703297,4,4
+alternate,no reference,101+ labels,925,0.812972972972973,11,5

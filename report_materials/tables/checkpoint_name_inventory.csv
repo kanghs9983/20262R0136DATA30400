@@ -1,0 +1,33 @@
+﻿checkpoint,observation,source,role,final_scope
+colbert-ir/colbertv2.0,Explicit string in Python source,colbert_local.py:25,Unverified from file reference,No direct final use demonstrated
+cross-encoder/ms-marco-MiniLM-L6-v2,Explicit string in Python source,cross_ranker.py:20,Historical cross encoder lineage; older training digest missing,Potential inherited v649 prior
+google/bert_uncased_L-4_H-512_A-8,Explicit string in Python source,contextual.py:20,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-large,Explicit string in Python source,ambiguity_census.py:22,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,blind_sibling.py:116,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,bridge_embed.py:48,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,continuation_embed.py:68,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,e5_v1_index.py:62,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,e5_v1_test.py:21,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,exchange_witnesses.py:30,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,gallery_shift.py:15,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,identity_control.py:32,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,joint_read.py:78,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,large_geometry.py:21,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,late_states.py:43,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,pinned_e5_large.py:45,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,pinned_e5_large.py:7,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,sentence_bank.py:67,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-large,Explicit string in Python source,verify_e5_lineage.py:17,Pinned original v1; local seller and buyer adaptation,Direct mean adjustment
+intfloat/e5-small,Explicit string in Python source,local_displacement.py:45,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-small,Explicit string in Python source,official_649_origin.py:44,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-small,Explicit string in Python source,reference_geometry.py:21,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-small,Explicit string in Python source,reference_verifier.py:35,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-small,Explicit string in Python source,release788_ref.py:25,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-small,Explicit string in Python source,review_posterior.py:21,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-small,Explicit string in Python source,review_posterior.py:40,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-small,Explicit string in Python source,sparse_memory_encode.py:13,Unverified from file reference,No direct final use demonstrated
+intfloat/e5-small,Explicit string in Python source,verify_e5_lineage.py:22,Unverified from file reference,No direct final use demonstrated
+microsoft/mpnet-base,Explicit string in Python source,pinned_mpnet.py:6,"Pinned MLM, historical v649 MPNet branch",Inherited v649 protected evidence
+naver/splade-cocondenser-ensembledistil,Explicit string in Python source,sparse_memory_encode.py:11,Unverified from file reference,No direct final use demonstrated
+Qwen/Qwen3-30B-A3B-Base,Explicit string in Python source,qwen30_fetch.py:21,Unverified from file reference,No direct final use demonstrated
+Qwen/Qwen3-4B-Base,Explicit string in Python source,qwen4_fetch.py:12,Unverified from file reference,No direct final use demonstrated

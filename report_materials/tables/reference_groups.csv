@@ -1,0 +1,17 @@
+﻿split,stage,group,n,hits,recall
+main,Pre-competition,reference,2000,1810,0.905
+main,Pre-competition,no reference,2000,1539,0.7695
+main,Post-competition,reference,2000,1813,0.9065
+main,Post-competition,no reference,2000,1549,0.7745
+main,v649 final,reference,2000,1820,0.91
+main,v649 final,no reference,2000,1652,0.826
+main,Mean final,reference,2000,1820,0.91
+main,Mean final,no reference,2000,1652,0.826
+alternate,Pre-competition,reference,2000,1806,0.903
+alternate,Pre-competition,no reference,2000,1540,0.77
+alternate,Post-competition,reference,2000,1813,0.9065
+alternate,Post-competition,no reference,2000,1550,0.775
+alternate,v649 final,reference,2000,1804,0.902
+alternate,v649 final,no reference,2000,1632,0.816
+alternate,Mean final,reference,2000,1804,0.902
+alternate,Mean final,no reference,2000,1638,0.819

@@ -1,0 +1,9 @@
+﻿split,before,after,n,new,lost,net,ci_low,ci_high
+main,Pre-competition,Post-competition,4000,18,5,13,0.001,0.00575
+main,Post-competition,v649 final,4000,232,122,110,0.01825,0.037
+main,Post-competition,Mean final,4000,220,110,110,0.0185,0.0365
+main,v649 final,Mean final,4000,14,14,0,-0.00275,0.0025
+alternate,Pre-competition,Post-competition,4000,27,10,17,0.00125,0.00725
+alternate,Post-competition,v649 final,4000,228,155,73,0.00875,0.028
+alternate,Post-competition,Mean final,4000,217,138,79,0.0105,0.029
+alternate,v649 final,Mean final,4000,22,16,6,-0.0015,0.0045

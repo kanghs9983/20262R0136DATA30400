@@ -1,0 +1,11 @@
+feature_group,columns_at_choice_fusion,formula_or_definition,stage,implementation,controlled_effect
+reference_available,1,binary reference observed flag,Choice fusion,choice_fusion.design,No causal ablation
+catalog_warm_continuous_clipped_support,4,"clip(x+5,-6,9); observed; max(0,x+2); max(0,-5-x)",Choice fusion,choice_fusion.design,No causal ablation
+catalog_cold_continuous_clipped_support,4,"clip(x+5,-6,9); observed; max(0,x+2); max(0,-5-x)",Choice fusion,choice_fusion.design,No causal ablation
+wide_warm_continuous_clipped_support,4,"clip(x+5,-6,9); observed; max(0,x+2); max(0,-5-x)",Choice fusion,choice_fusion.design,No causal ablation
+wide_cold_continuous_clipped_support,4,"clip(x+5,-6,9); observed; max(0,x+2); max(0,-5-x)",Choice fusion,choice_fusion.design,No causal ablation
+reference_neural_continuous_clipped_support,4,"clip(x+5,-6,9); observed; max(0,x+2); max(0,-5-x)",Choice fusion,choice_fusion.design,Inactive for cold items
+reference_tree_continuous_clipped_support,4,"clip(x+5,-6,9); observed; max(0,x+2); max(0,-5-x)",Choice fusion,choice_fusion.design,Inactive for cold items
+candidate-level review metadata,N/A,"rating; helpfulness; verified purchase; time; length; learned interactions",Historical upstream social/date features,official_649_calendar and prior artifacts,No independent causal estimate
+price from other queries,N/A,log(1 + soft demand excluding this query),Market stage,outside_pressure.clear,Paired +13/+17 vs pre-price
+conditional refinement contrast,N/A,"alpha * 16 * (mean of gold and expanded long scores minus common short score)",Final protected cold selector,leaf384_v649 and leaf384_submission,Paired +0/+6 vs v649

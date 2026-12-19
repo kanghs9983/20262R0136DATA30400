@@ -1,0 +1,19 @@
+﻿split,cohort,outcome,non_gold_lead,title_jaccard_median,same_nonempty_store
+main,all,hit,1692,0.1891891891891892,0.11347517730496454
+main,all,miss inside candidates,449,0.16666666666666666,0.044543429844097995
+main,all,miss outside candidates,79,0.08823529411764706,0.08860759493670886
+main,reference,hit,675,0.1935483870967742,0.09481481481481481
+main,reference,miss inside candidates,149,0.13513513513513514,0.03355704697986577
+main,reference,miss outside candidates,31,0.06,0.0967741935483871
+main,no reference,hit,1017,0.1875,0.12586037364798427
+main,no reference,miss inside candidates,300,0.17573529411764705,0.05
+main,no reference,miss outside candidates,48,0.09761904761904762,0.08333333333333333
+alternate,all,hit,1657,0.19444444444444445,0.12371756185878093
+alternate,all,miss inside candidates,471,0.16666666666666666,0.04246284501061571
+alternate,all,miss outside candidates,87,0.06,0.034482758620689655
+alternate,reference,hit,675,0.1875,0.13333333333333333
+alternate,reference,miss inside candidates,172,0.16172624237140365,0.06976744186046512
+alternate,reference,miss outside candidates,24,0.08012820512820512,0.0
+alternate,no reference,hit,982,0.2,0.11710794297352342
+alternate,no reference,miss inside candidates,299,0.17647058823529413,0.026755852842809364
+alternate,no reference,miss outside candidates,63,0.05714285714285714,0.047619047619047616

@@ -17,7 +17,13 @@ case "${1:-help}" in
     ;;
   train)
     shift
-    "$PYTHON" train_heads.py "$@"
+    if [[ $# -eq 0 || "${1:-}" == "listwise" ]]; then
+      if [[ $# -gt 0 ]]; then shift; fi
+      "$PYTHON" fit_listwise.py "$@"
+    else
+      if [[ "${1:-}" == "heads" ]]; then shift; fi
+      "$PYTHON" train_heads.py "$@"
+    fi
     ;;
   baselines)
     shift
@@ -36,7 +42,8 @@ case "${1:-help}" in
       "bash run.sh verify [--data data] [--csv PATH]" \
       "bash run.sh inference [--upstream] [--data data] [--features PATH] [--heads DIR]" \
       "bash run.sh encode --model DIR [--probe]" \
-      "bash run.sh train [--features cache/mean_train.npz] [--out DIR]" \
+      "bash run.sh train [listwise]" \
+      "bash run.sh train heads [--features cache/mean_train.npz] [--out DIR]" \
       "bash run.sh baselines [--data data]" \
       "bash run.sh baseline-csv {bm25|dense|ltr} [--data data]"
     ;;

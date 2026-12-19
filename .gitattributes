@@ -5,3 +5,4 @@
 *.svg text eol=lf
 *.pdf -text
 *.npz -text
+*.safetensors -text

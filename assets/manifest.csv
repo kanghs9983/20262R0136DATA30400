@@ -1,0 +1,12 @@
+file,bytes,sha256,use,distribution
+assets/official_mean.npz,3991966,563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251,"final, verify",git
+assets/model/calibration.npz,9996,6696ecf91f6f2f1d6def5a861f64457e523516022af56be712c7b12ae60c74af,"E5 centers, adjustment scale and input fingerprints",git
+assets/model/channel_scores.npz,2892277,261670df9a90169a37c6ab0068460db94bbeb3a0881bcb99321b027dacd7431d,"cached gold, expanded and short similarities",git
+assets/model/expanded.safetensors,524448,9aec80df2ca8f9d656611f8141a63be26481810e859448df0d924fd4042d4cd7,pseudo-expanded buyer projection,git
+assets/model/market.npz,12683577,e002276bd3d34f39ec94640a06f9f5bd493a9fb506b70dd9a62e5e8dbb6b2a60,"300 candidates, reference mask, calibration, two protected-selection inputs",git
+assets/model/pre_competition.npz,45727872,7c4d198745f54360db9819a0e45e88660a74f942ed48efcde1b524bdfb04ed34,scores before 10-round competition,git
+assets/model/real.safetensors,524448,885742314135dbaa849ce7509760b9f3dca16880df69025a0b2a48de651a817b,gold-only buyer projection,git
+assets/model/seller144.safetensors,2363432,84dffdee2ad049439306e870b94383add78f45f45086d4ffc35a1a105fa7daa4,short seller adapter,git
+assets/model/seller384.safetensors,2363432,e7e4792466a0d7ba1ebb99cb46669a5b62d8c500f82e611d9b8d12f4472fde27,long seller adapter,git
+cache/mean_train.npz,382865631,5f2b410184aad5b35127a01a6ff393df3e6738960da3124f887dcac0f90c5b5f,private input to train,private
+cache/mean_inference.npz,647663420,5e54596ea1382d3497f45be266a8f088f0ddaa7dd13d6a6c3dfc990a7e9a1506,private input to inference --features,private

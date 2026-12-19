@@ -1,0 +1,8 @@
+# 논문용 핵심 기여 4개
+
+1. **Reference-aware multichannel candidate generation.** 문제는 후기·카탈로그 표현의 차이와 레퍼런스가 없는 상품을 동일하게 점수화하면 후보가 좁아지는 것이다. Ref NN/tree와 catalog/broad를 합치고 censoring 값을 달리 했다. 300 후보 Oracle Main .97125/Alt .96925 및 85% 오답 내재가 근거. 채널 하나의 인과 효과는 별도 ablation 부재. *We construct a deduplicated union of catalog and reference retrieval channels and model the availability of channel-specific evidence.*
+2. **Listwise fusion and iterative soft competition.** 같은 item에 여러 후기 bundle이 득점하는 경향을 soft penalty로 처리한다. 동일 후보와 score에서 +13/+17 순증, 동시에 5/10 손실을 관측했다. Cohort processing의 일반화·허용성 한계는 명시. *We discount items that receive strong competing support from other queries by iteratively adjusting a soft demand penalty.*
+3. **Protected top-10 refinement with long-document buyer–seller contrast.** 기존 reference positions를 보존하되 unreferenced menu의 strong competitors를 gold-only 및 expanded head evidence로 재정렬한다. v649→mean +0/+6 local, 사용자 Public +.00222. 효과의 신뢰구간은 0을 포함. *A residual score from two independently trained query transformations reranks only eligible cold-product slots, preserving the original reference-supported decisions.*
+4. **Paired stage-level failure audit.** Candidate presence, ranking, competition, refinement를 동일한 쿼리에서 분해했다. Mean miss 449/471이 후보 안에 있고 v788은 best matched local에도 Public 하락. Validation-data exposure와 reference distribution mismatch가 원인 후보. *We use paired error transitions to distinguish missed retrieval from lost ranking decisions and document where historical validation failed to predict the public result.*
+
+기존 고전 알고리즘의 새로운 발명을 주장하지 않는다. 데이터 구조에 맞춘 시스템 설계와 평가를 기여로 정의한다.

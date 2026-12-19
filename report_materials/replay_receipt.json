@@ -1,0 +1,13 @@
+{
+  "model": "v649_leaf384_mean",
+  "scope": "official CSV replay from frozen, local-only score evidence",
+  "expected_sha256": "b14ba994505f12e7b8a55530f53a43a5f668803057ea9f3fce0d4c7e0cb055f1",
+  "local_asset_sha256": "563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251",
+  "official_rows": 19858,
+  "distinct_products_per_query": 10,
+  "local_main_recall_at_10": 0.868,
+  "local_alternate_recall_at_10": 0.8605,
+  "user_reported_public_recall_at_10": 0.8597,
+  "online_public_score_verified": false,
+  "cold_start_training_verified": false
+}

@@ -1,0 +1,4 @@
+method,shared_n,hits,local_recall_at_10,validation_seconds,test_seconds,kaggle_public_recall_at_10,prediction_file,evidence
+BM25,4000,750,0.18750,95.563,295.723,N/A,outputs/bm25/predictions_bm25.csv,outputs/validate_bm25_metrics.json
+Catalog-only trainable Dense Retrieval,4000,91,0.02275,79.986,68.462,N/A,outputs/dense/predictions_dense.csv,outputs/validate_dense_metrics.json
+End-to-end listwise fine-tuned Dense Retrieval,4000,1606,0.40150,164.698,222.157,N/A,outputs/ltr/predictions_ltr.csv,outputs/validate_ltr_metrics.json

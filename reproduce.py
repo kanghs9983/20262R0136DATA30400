@@ -37,11 +37,16 @@ def protect(origin, proposed, known):
     return old
 
 
-def menus():
+def menus(upstream=False):
     with np.load(MODEL / "market.npz") as m, np.load(MODEL / "pre_competition.npz") as z:
         items, known = m["candidate"].astype(np.int32), m["known"]
         old = protect(m["origin"].astype(np.int32), m["proposed"].astype(np.int32), known)
-        score = compete(items, z["score"], m["w"])
+        if upstream:
+            from score_v649 import reconstruct
+            raw = reconstruct(known[items])
+        else:
+            raw = z["score"]
+        score = compete(items, raw, m["w"])
     current = (items[:, :, None] == old[:, None, :]).any(2)
     indexed = known[items]
     locality = np.where(indexed, 2, np.where(current, 0, 1))
@@ -96,7 +101,7 @@ def run(args):
             raise ValueError("Submission checksum mismatch")
         print("PASS official archive and CSV SHA-256", EXPECTED_SHA256)
         return
-    menu = menus()
+    menu = menus(args.upstream)
     if args.features:
         if sha256(args.features) != FEATURE_SHA and not args.reencoded:
             raise ValueError("Unexpected feature file. For local fresh encoding specify --reencoded")
@@ -121,6 +126,7 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=Path, default=ROOT / "data")
     parser.add_argument("--csv", type=Path, default=ROOT / "outputs" / "final" / EXPECTED_FILE)
     parser.add_argument("--out", type=Path, default=ROOT / "outputs" / "inference")
+    parser.add_argument("--upstream", action="store_true", help="Recompute origin and cold adjustments")
     parser.add_argument("--features", type=Path)
     parser.add_argument("--heads", type=Path, default=MODEL)
     parser.add_argument("--reencoded", action="store_true")

@@ -43,6 +43,13 @@ def menus(upstream=False):
         old = protect(m["origin"].astype(np.int32), m["proposed"].astype(np.int32), known)
         if upstream:
             from score_v649 import reconstruct
+            from candidate_ranker import rebuild
+            rebuilt, first = rebuild(known)
+            np.testing.assert_array_equal(items, rebuilt)
+            if not np.isfinite(first).all():
+                raise ValueError("Invalid first listwise utility")
+            # Later panel scores depend on historical fits. Rejoin them by exact pool order.
+            items = rebuilt
             raw = reconstruct(known[items])
         else:
             raw = z["score"]

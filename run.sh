@@ -11,6 +11,10 @@ case "${1:-help}" in
   inference|verify)
     "$PYTHON" reproduce.py "$@"
     ;;
+  encode)
+    shift
+    "$PYTHON" encode_leaf.py "$@"
+    ;;
   train)
     shift
     "$PYTHON" train_heads.py "$@"
@@ -30,7 +34,8 @@ case "${1:-help}" in
   *)
     printf '%s\n' "bash run.sh final [--data data] [--archive PATH]" \
       "bash run.sh verify [--data data] [--csv PATH]" \
-      "bash run.sh inference [--data data] [--features PATH] [--heads DIR]" \
+      "bash run.sh inference [--upstream] [--data data] [--features PATH] [--heads DIR]" \
+      "bash run.sh encode --model DIR [--probe]" \
       "bash run.sh train [--features cache/mean_train.npz] [--out DIR]" \
       "bash run.sh baselines [--data data]" \
       "bash run.sh baseline-csv {bm25|dense|ltr} [--data data]"

@@ -4,6 +4,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 PYTHON="${PYTHON:-python}"
 case "${1:-help}" in
+  grade)
+    shift
+    "$PYTHON" verify_assets.py
+    "$PYTHON" predict_mean.py "$@"
+    "$PYTHON" reproduce.py verify "$@"
+    "$PYTHON" fit_listwise.py
+    "$PYTHON" score_v649.py
+    "$PYTHON" reproduce.py inference --upstream "$@"
+    "$PYTHON" reproduce.py verify --csv outputs/inference/2024320335_final.csv "$@"
+    ;;
   final)
     shift
     "$PYTHON" predict_mean.py "$@"
@@ -39,6 +49,7 @@ case "${1:-help}" in
     ;;
   *)
     printf '%s\n' "bash run.sh final [--data data] [--archive PATH]" \
+      "bash run.sh grade [--data data]" \
       "bash run.sh verify [--data data] [--csv PATH]" \
       "bash run.sh inference [--upstream] [--data data] [--features PATH] [--heads DIR]" \
       "bash run.sh encode --model DIR [--probe]" \

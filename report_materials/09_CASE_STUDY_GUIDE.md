@@ -13,3 +13,14 @@ python report_materials/analysis_scripts/view_cases_local.py main-competition_re
 원래 캐시의 실제 query_id, 정답 상품 ID, 최종 10개 ID, 각 단계 점수와 rank는 로컬 별도 키 파일이다. Final miss rank 11, 주 후보 밖 rank 301은 sentinel이다. 사용자 본인이 로컬 터미널에서 `--show-reviews` 옵션으로만 상품·후기의 단서를 확인한다. 보기 내용을 외부 도구에 전달하지 않는다.
 
 작성 양식 — case key / 각 단계 rank / 구매 대상을 드러내는 요소 / 실제 상위 오답과의 차이 / 왜 기존 점수로 반영되지 않았는지 / 불확실성. English phrase: *The target entered (or left) the top ten after [stage]; the locally verified evidence suggests [interpretation].* 관측과 사후 해석을 구분한다.
+
+## Two anonymized examples from local Main
+
+Both targets entered the 300-candidate pool. Each row tracks the same item across the four stages in [case coverage](tables/case_coverage.csv).
+
+| Example | Reference | Before competition | After competition | Protected v649 | Leaf384 mean |
+|---|---|---:|---:|---:|---:|
+| Recovery | No | 11 | 9 | 9 | 9 |
+| Lost hit | Yes | 7 | 8 | Outside top ten | Outside top ten |
+
+In the first case, competition moved the target across the cutoff. In the second, the target remained inside after competition and left during later slate selection. Its absence predates the mean correction. The recorded value 11 in a truncated final list denotes a miss, not a measured exact rank. These illustrative traces do not identify causal effects. The public record excludes review text, paraphrases, query keys and product IDs.

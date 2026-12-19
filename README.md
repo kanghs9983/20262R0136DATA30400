@@ -27,6 +27,8 @@ NPZ SHA-256  563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251
 
 ### Recompute earlier stages on CPU
 
+For a single check of the shipped artifacts, ranker training, earlier scoring and both submission digests, install SciPy 1.17.0 alongside NumPy and run **`bash run.sh grade`**. To check only the downloadable files, use `python verify_assets.py`. Two anonymous decision traces are in the [case study](report_materials/09_CASE_STUDY_GUIDE.md).
+
 This second route works from the same clone and official inputs. It does **not** use `official_mean.npz` for prediction.
 
 ```bash

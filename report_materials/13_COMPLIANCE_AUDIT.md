@@ -12,7 +12,7 @@
 | Cross-query cohort | RISK | frozen v649에 여러 제공 query의 경쟁 점수 사용. mean export는 이를 새로 계산하지 않았지만 영향이 상속된다. 제공 test 데이터 사용 허용 문구만으로 cohort 처리의 구체적인 교수 판단을 추정하지 않는다. |
 | 외부 서비스 / API | UNVERIFIED (전체 과거) | 코드 지원 API는 안내문상 GPT-4o mini, 최대 1,000회 및 모든 I/O 별도 제출. 이번 분석에서 리뷰 전송/유료 API 호출 없음. 전체 과거 호출·모델·I/O ledger와 리뷰 이전 경로 완전성은 검증 불가. |
 | Test-hidden label / 외부 web data | UNVERIFIED (전체 과거) | 핵심 원본 steam에서 근거 없음. 논문·모델 카드 조사와 학습 데이터 사용은 다르다. |
-| Git/ZIP 외부 전달 | PASS (이번 자료집 검토 범위) | 리뷰 원문·요약·재작성과 실제 사례 ID, 기록된 test 예측 파일, 로컬 replay 캐시 및 모델 binary는 handoff와 clean push에서 제외. |
+| Git/ZIP 외부 전달 | PASS (이번 자료집 검토 범위) | 제출 저장소에 후보 순번·점수·마스크·슬롯 수·입력 해시를 담은 공식 재생 파일을 포함했다. 리뷰 텍스트, 실제 사례 ID, 제출 CSV와 학습 모델은 로컬에 보관했다. |
 
 `releases/v649_protected_origin/submission_check.json`, `mpnet_screening.md`, `leaf384_data.py`, `leaf384_new.py`, `DEADLINE_RESEARCH.md`의 provenance 문단을 사용했다. 외부 Colab의 실행·아카이브 기록과 외부 LLM API 호출 여부를 동일시하지 않는다. 위험이 해소되어야 한다면 과거 점수의 완전한 계보를 재확인하거나, 별도 적법한 공통 기준 생성이 필요하다. 후자의 성과를 원본 v649 성과로 대체할 수 없다.
 

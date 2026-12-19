@@ -1,6 +1,6 @@
 {
   "model": "v649_leaf384_mean",
-  "scope": "official CSV replay from frozen, local-only score evidence",
+  "scope": "official CSV replay from bundled score evidence in assets/official_mean.npz",
   "expected_sha256": "b14ba994505f12e7b8a55530f53a43a5f668803057ea9f3fce0d4c7e0cb055f1",
   "local_asset_sha256": "563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251",
   "official_rows": 19858,

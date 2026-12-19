@@ -21,7 +21,7 @@ case "${1:-help}" in
     "$PYTHON" main.py predict --method "$method" --student-id 2024320335 --out "outputs/$method" "$@"
     ;;
   *)
-    printf '%s\n' "bash run.sh final --archive /path/to/local/official_mean.npz [--data data]" \
+    printf '%s\n' "bash run.sh final [--data data] [--archive PATH]" \
       "bash run.sh baselines [--data data]" \
       "bash run.sh baseline-csv {bm25|dense|ltr} [--data data]"
     ;;

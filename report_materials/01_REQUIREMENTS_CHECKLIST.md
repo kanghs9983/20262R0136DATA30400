@@ -9,7 +9,7 @@ final_project.pdf 7쪽을 직접 확인했다. 영문 ACM Small 공식 템플릿
 | 세 baseline의 Kaggle Recall@10 | **세 개 Public 증빙 N/A** | 교재 p.6, README, predict metrics |
 | 성공 1·실패 1, 리뷰 단서 | 로컬 검증 사례 확보 | 09, case_coverage.csv, private case keys |
 | 구체적인 재현 README 및 다단계 .sh | 정리 저장소에 반영 | run.sh, README, 12 |
-| 외부 평가자의 최고점 완전 재현 | 점수→CSV 검증, 원데이터 재훈련 및 자산 다운로드 URL 미확인 | 12 |
+| 외부 평가자의 최고점 완전 재현 | 점수 파일 Git 포함 및 CSV 재생 검증, 원데이터 재훈련 미확인 | 12 |
 | 레포 지정 이름·공식 CSV 이름 | 확인 | 20262R0136DATA30400, 2024320335_final.csv |
 | Kaggle 팀 지정 User ID·Private 선택, LMS 제출 | 미확인 | 인증 대상 |
 | ACM English 8-page final paper | 본 작업은 자료집 | 사용자 작성 대상 |

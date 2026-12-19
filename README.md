@@ -44,32 +44,33 @@ negatives. The baseline predictor writes the required student-ID filename.
 ## Reproduce the best official CSV from the archived inference boundary
 
 ```bash
-bash run.sh final --archive /path/to/local/official_mean.npz
+bash run.sh final
 python check_submission.py outputs/final/2024320335_final.csv
 ```
 
-On Windows, use `python predict_mean.py --archive <local-path>` if Bash is
+On Windows, use `python predict_mean.py` if Bash is
 unavailable. This runs the exact final protected-slot selector from stored
 v649 prior/score evidence and the two E5-large v1 heads. It verifies both
 data files and the output digest. The verified CSV contains all 19,858
 queries with ten distinct products each in original query order. SHA-256
 `b14ba994505f12e7b8a55530f53a43a5f668803057ea9f3fce0d4c7e0cb055f1`.
 
-The inference asset lives in the original workspace at
-`cache/report_final_replay/official_mean.npz`. SHA-256
+The default [official_mean.npz](assets/official_mean.npz) is included in this repository.
+Use the original course files `catalog.json` and `test_queries.json` in `data/`
+or supply their folder using `--data`. Replay needs Python 3.13 and NumPy.
+The archive contains catalog row indices, candidate scores, eligibility masks,
+slot counts, and input file hashes. Its SHA-256 is
 `563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251`.
-It contains local course-derived candidate identifiers/ordinals and is distributed
-separately within the approved course environment. A public asset URL has not
-been verified. This checkout reproduces the score-to-CSV stage; an end-to-end
-retraining still requires the protected historical prior, E5 artifacts, and
-unpublished checkpoint provenance. See `report_materials/12_REPRODUCIBILITY.md`.
+Use `--archive PATH` to select another copy. End-to-end retraining still
+requires the historical prior and E5 training artifacts described in
+[the reproduction notes](report_materials/12_REPRODUCIBILITY.md).
 
 ## Research evidence
 
 `report_materials/` documents the candidate union, stage-wise ablation,
 evaluation split, official Public and local results, and input policy. The
-submission checkout includes aggregate evidence only. No training data,
-review text, actual local case IDs, inference archives, or experimental
-checkpoints are tracked.
+release includes aggregate evidence and the single score archive used by
+the final selector. Raw reviews, case identifiers and training checkpoints
+stay in the original workspace.
 
 Report template: [ACM Small Standard Format](https://www.overleaf.com/latex/templates/association-for-computing-machinery-acm-small-standard-format-template/sksvmbxyfhnw).

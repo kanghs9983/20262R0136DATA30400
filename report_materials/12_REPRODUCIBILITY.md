@@ -4,17 +4,17 @@
 
 - 공식 mean 제출 `submission/v649_leaf384_mean/2024320335_final.csv`. SHA-256 `b14ba994505f12e7b8a55530f53a43a5f668803057ea9f3fce0d4c7e0cb055f1`.
 - 보존된 v649 원본 `releases/v649_protected_origin/submission_check.json`의 경로 및 별도 SHA. 기존 원본과 제출을 덮어쓰지 않는다.
-- **결정 재생** — 정리한 저장소의 `predict_mean.py`는 제공 catalog/test JSON과 보관된 score/menu asset을 받는다. 입력 SHA 및 출력 SHA를 모두 검증한다. 로컬 asset은 `DATA304/cache/report_final_replay/official_mean.npz` SHA-256 `563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251`. 그 asset은 실제 두 E5 head 추론에서 얻은 점수로 만들었고 original 19,858×10 cache와 전 행 일치한다. 단순 CSV를 다시 저장하는 경로가 아니다.
+- **결정 재생** — 정리한 저장소의 `predict_mean.py`는 제공 catalog/test JSON과 보관된 score/menu asset을 받는다. 입력 SHA 및 출력 SHA를 모두 검증한다. 저장소 기본 파일은 [official_mean.npz](../assets/official_mean.npz)이며 SHA-256 `563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251`. 그 asset은 실제 두 E5 head 추론에서 얻은 점수로 만들었고 original 19,858×10 cache와 전 행 일치한다. 단순 CSV를 다시 저장하는 경로가 아니다.
 - **원래 점수 생성** — 원본 폴더의 `leaf384_submission.py`가 오래된 official v649 arrays, E5 v1 벡터·adapter·buyer heads와 pinned tokenizer를 읽는다. 해당 원본을 보존한 환경에서 `python report_materials/analysis_scripts/export_local_replay.py --out cache/report_final_replay/official_mean.npz`. 이미 존재하면 다른 경로 사용. 여기에는 local RTX 3050과 독립 후기 token repair가 필요할 수 있다.
-- **원데이터에서 전체 재학습** — historical v649 derived priors, frozen embeddings, repository 밖의 cache/checkpoint 및 전체 학습 입력 provenance가 필요하다. 깨끗한 clone만으로 원본 v649부터 최고점까지 새로 학습하는 재현은 아직 검증 불가다. 공식 배포 링크도 없다. Test row/product order를 암시하는 replay asset과 기존 캐시는 기록대로 로컬만 보존한다. 별도 자산 제공이 필요한 평가자에게 코드와 계보를 구분해서 안내해야 한다.
+- **원데이터에서 전체 재학습** — historical v649 derived priors, frozen embeddings, repository 밖의 cache/checkpoint 및 전체 학습 입력 provenance가 필요하다. 깨끗한 clone만으로 원본 v649부터 최고점까지 새로 학습하는 재현은 아직 검증 불가다. 저장소에는 최종 선택에 필요한 점수와 후보 순번을 포함했다. 전체 훈련용 중간 자산은 원래 환경에 보관한다.
 
 ```bash
-bash run.sh final --data /path/to/supplied/data --archive /path/to/local/official_mean.npz
+bash run.sh final --data /path/to/supplied/data
 python check_submission.py outputs/final/2024320335_final.csv --data /path/to/supplied/data
 bash run.sh baselines --data /path/to/supplied/data
 ```
 
-Windows PowerShell에서는 `python predict_mean.py --data ... --archive ...`. 저장소 경로에서 `python -B -m unittest test_predict_mean test_pipeline -q`. 단위 테스트는 모델을 재학습하지 않는다.
+Windows PowerShell에서는 `python predict_mean.py --data /path/to/supplied/data`. 저장소 경로에서 `python -B -m unittest test_predict_mean test_pipeline -q`. 단위 테스트는 모델을 재학습하지 않는다.
 
 | 항목 | 기록 |
 |---|---|

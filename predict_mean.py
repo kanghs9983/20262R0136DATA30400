@@ -80,7 +80,11 @@ def infer(data, asset, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data"))
-    parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument(
+        "--archive", type=Path,
+        default=Path(__file__).resolve().parent / "assets" / "official_mean.npz",
+        help="Override the bundled official mean score archive",
+    )
     parser.add_argument("--out", type=Path, default=Path("outputs/final"))
     options = parser.parse_args()
     infer(options.data, options.archive, options.out)

@@ -50,7 +50,7 @@ final_project.pdf 7쪽을 직접 확인했다. 영문 ACM Small 공식 템플릿
 | 세 baseline의 Kaggle Recall@10 | **세 개 Public 증빙 N/A** | 교재 p.6, README, predict metrics |
 | 성공 1·실패 1, 리뷰 단서 | 로컬 검증 사례 확보 | 09, case_coverage.csv, private case keys |
 | 구체적인 재현 README 및 다단계 .sh | 정리 저장소에 반영 | run.sh, README, 12 |
-| 외부 평가자의 최고점 완전 재현 | 점수→CSV 검증, 원데이터 재훈련 및 자산 다운로드 URL 미확인 | 12 |
+| 외부 평가자의 최고점 완전 재현 | 점수 파일 Git 포함 및 CSV 재생 검증, 원데이터 재훈련 미확인 | 12 |
 | 레포 지정 이름·공식 CSV 이름 | 확인 | 20262R0136DATA30400, 2024320335_final.csv |
 | Kaggle 팀 지정 User ID·Private 선택, LMS 제출 | 미확인 | 인증 대상 |
 | ACM English 8-page final paper | 본 작업은 자료집 | 사용자 작성 대상 |
@@ -323,17 +323,17 @@ Return ten distinct catalog IDs per query in the provided order
 
 - 공식 mean 제출 `submission/v649_leaf384_mean/2024320335_final.csv`. SHA-256 `b14ba994505f12e7b8a55530f53a43a5f668803057ea9f3fce0d4c7e0cb055f1`.
 - 보존된 v649 원본 `releases/v649_protected_origin/submission_check.json`의 경로 및 별도 SHA. 기존 원본과 제출을 덮어쓰지 않는다.
-- **결정 재생** — 정리한 저장소의 `predict_mean.py`는 제공 catalog/test JSON과 보관된 score/menu asset을 받는다. 입력 SHA 및 출력 SHA를 모두 검증한다. 로컬 asset은 `DATA304/cache/report_final_replay/official_mean.npz` SHA-256 `563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251`. 그 asset은 실제 두 E5 head 추론에서 얻은 점수로 만들었고 original 19,858×10 cache와 전 행 일치한다. 단순 CSV를 다시 저장하는 경로가 아니다.
+- **결정 재생** — 정리한 저장소의 `predict_mean.py`는 제공 catalog/test JSON과 보관된 score/menu asset을 받는다. 입력 SHA 및 출력 SHA를 모두 검증한다. 저장소 기본 파일은 [official_mean.npz](../assets/official_mean.npz)이며 SHA-256 `563bfc572ed4f486df67a3ca8b1531aeef2da52041927cc11ccf105093b29251`. 그 asset은 실제 두 E5 head 추론에서 얻은 점수로 만들었고 original 19,858×10 cache와 전 행 일치한다. 단순 CSV를 다시 저장하는 경로가 아니다.
 - **원래 점수 생성** — 원본 폴더의 `leaf384_submission.py`가 오래된 official v649 arrays, E5 v1 벡터·adapter·buyer heads와 pinned tokenizer를 읽는다. 해당 원본을 보존한 환경에서 `python report_materials/analysis_scripts/export_local_replay.py --out cache/report_final_replay/official_mean.npz`. 이미 존재하면 다른 경로 사용. 여기에는 local RTX 3050과 독립 후기 token repair가 필요할 수 있다.
-- **원데이터에서 전체 재학습** — historical v649 derived priors, frozen embeddings, repository 밖의 cache/checkpoint 및 전체 학습 입력 provenance가 필요하다. 깨끗한 clone만으로 원본 v649부터 최고점까지 새로 학습하는 재현은 아직 검증 불가다. 공식 배포 링크도 없다. Test row/product order를 암시하는 replay asset과 기존 캐시는 기록대로 로컬만 보존한다. 별도 자산 제공이 필요한 평가자에게 코드와 계보를 구분해서 안내해야 한다.
+- **원데이터에서 전체 재학습** — historical v649 derived priors, frozen embeddings, repository 밖의 cache/checkpoint 및 전체 학습 입력 provenance가 필요하다. 깨끗한 clone만으로 원본 v649부터 최고점까지 새로 학습하는 재현은 아직 검증 불가다. 저장소에는 최종 선택에 필요한 점수와 후보 순번을 포함했다. 전체 훈련용 중간 자산은 원래 환경에 보관한다.
 
 ```bash
-bash run.sh final --data /path/to/supplied/data --archive /path/to/local/official_mean.npz
+bash run.sh final --data /path/to/supplied/data
 python check_submission.py outputs/final/2024320335_final.csv --data /path/to/supplied/data
 bash run.sh baselines --data /path/to/supplied/data
 ```
 
-Windows PowerShell에서는 `python predict_mean.py --data ... --archive ...`. 저장소 경로에서 `python -B -m unittest test_predict_mean test_pipeline -q`. 단위 테스트는 모델을 재학습하지 않는다.
+Windows PowerShell에서는 `python predict_mean.py --data /path/to/supplied/data`. 저장소 경로에서 `python -B -m unittest test_predict_mean test_pipeline -q`. 단위 테스트는 모델을 재학습하지 않는다.
 
 | 항목 | 기록 |
 |---|---|
@@ -363,7 +363,7 @@ Windows PowerShell에서는 `python predict_mean.py --data ... --archive ...`. �
 | Cross-query cohort | RISK | frozen v649에 여러 제공 query의 경쟁 점수 사용. mean export는 이를 새로 계산하지 않았지만 영향이 상속된다. 제공 test 데이터 사용 허용 문구만으로 cohort 처리의 구체적인 교수 판단을 추정하지 않는다. |
 | 외부 서비스 / API | UNVERIFIED (전체 과거) | 코드 지원 API는 안내문상 GPT-4o mini, 최대 1,000회 및 모든 I/O 별도 제출. 이번 분석에서 리뷰 전송/유료 API 호출 없음. 전체 과거 호출·모델·I/O ledger와 리뷰 이전 경로 완전성은 검증 불가. |
 | Test-hidden label / 외부 web data | UNVERIFIED (전체 과거) | 핵심 원본 steam에서 근거 없음. 논문·모델 카드 조사와 학습 데이터 사용은 다르다. |
-| Git/ZIP 외부 전달 | PASS (이번 자료집 검토 범위) | 리뷰 원문·요약·재작성과 실제 사례 ID, 기록된 test 예측 파일, 로컬 replay 캐시 및 모델 binary는 handoff와 clean push에서 제외. |
+| Git/ZIP 외부 전달 | PASS (이번 자료집 검토 범위) | 제출 저장소에 후보 순번·점수·마스크·슬롯 수·입력 해시를 담은 공식 재생 파일을 포함했다. 리뷰 텍스트, 실제 사례 ID, 제출 CSV와 학습 모델은 로컬에 보관했다. |
 
 `releases/v649_protected_origin/submission_check.json`, `mpnet_screening.md`, `leaf384_data.py`, `leaf384_new.py`, `DEADLINE_RESEARCH.md`의 provenance 문단을 사용했다. 외부 Colab의 실행·아카이브 기록과 외부 LLM API 호출 여부를 동일시하지 않는다. 위험이 해소되어야 한다면 과거 점수의 완전한 계보를 재확인하거나, 별도 적법한 공통 기준 생성이 필요하다. 후자의 성과를 원본 v649 성과로 대체할 수 없다.
 
